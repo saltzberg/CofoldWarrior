@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+.npm-cache/
+.vite/
+.structure-sample/
+data/benchmarks/
+data/structure-sources/
+*.local
+*.log
