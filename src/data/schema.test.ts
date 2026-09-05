@@ -1,33 +1,49 @@
 import { describe, expect, it } from "vitest";
-import { resolveDatasetSchema } from "./schema";
+import { describeColumn, resolveDatasetSchema } from "./schema";
 
 describe("resolveDatasetSchema", () => {
-  it("maps reference identity and optional fields while retaining numeric metrics", () => {
+  it("maps the standard identity and discovers scalar controls", () => {
     const schema = resolveDatasetSchema([
-      { name: "model_id", type: "VARCHAR", numeric: false },
-      { name: "ligand_id", type: "VARCHAR", numeric: false },
-      { name: "method_id", type: "VARCHAR", numeric: false },
-      { name: "seed_ordinal", type: "INTEGER", numeric: true },
-      { name: "protein_ligand_iptm", type: "DOUBLE", numeric: true },
-      { name: "ligand_centroid_distance_to_truth_a", type: "DOUBLE", numeric: true },
+      describeColumn("model_id", "VARCHAR"),
+      describeColumn("system_id", "VARCHAR"),
+      describeColumn("method_id", "VARCHAR"),
+      describeColumn("seed", "INTEGER"),
+      describeColumn("confidence", "DOUBLE"),
+      describeColumn("passed", "BOOLEAN"),
+      describeColumn("created", "TIMESTAMP"),
+      describeColumn("stage", "VARCHAR"),
     ]);
 
     expect(schema.fields).toMatchObject({
       modelId: "model_id",
-      ligandId: "ligand_id",
+      systemId: "system_id",
       method: "method_id",
-      seed: "seed_ordinal",
-      confidence: "protein_ligand_iptm",
+      seed: "seed",
+      confidence: "confidence",
     });
-    expect(schema.numericColumns).toEqual([
-      "protein_ligand_iptm",
-      "ligand_centroid_distance_to_truth_a",
+    expect(schema.numericColumns).toEqual(["confidence"]);
+    expect(schema.filterableColumns).toEqual([
+      "seed",
+      "confidence",
+      "passed",
+      "created",
+      "stage",
     ]);
   });
 
+  it("accepts legacy ligand_id as the system identity for PXR", () => {
+    const schema = resolveDatasetSchema([
+      describeColumn("model_id", "VARCHAR"),
+      describeColumn("ligand_id", "VARCHAR"),
+      describeColumn("method_id", "VARCHAR"),
+      describeColumn("score", "DOUBLE"),
+    ]);
+    expect(schema.fields.systemId).toBe("ligand_id");
+  });
+
   it("rejects a table without stable identity fields", () => {
-    expect(() =>
-      resolveDatasetSchema([{ name: "score", type: "DOUBLE", numeric: true }]),
-    ).toThrow("missing required identity fields");
+    expect(() => resolveDatasetSchema([describeColumn("score", "DOUBLE")])).toThrow(
+      "missing required identity fields",
+    );
   });
 });

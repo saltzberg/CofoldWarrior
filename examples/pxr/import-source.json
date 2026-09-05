@@ -1,0 +1,76 @@
+{
+  "$schema": "../../schemas/import-source.schema.json",
+  "schema_version": "1.0.0",
+  "dataset": {
+    "experiment_id": "pxr-structure184-five-method",
+    "title": "Structure184 Five-Method PXR Cofolding Dataset",
+    "description": "Public PXR scale and rendering fixture; not the product schema."
+  },
+  "models": {
+    "uri": "https://huggingface.co/datasets/dargason/structure184-five-method-cofolding/resolve/bb298599b1def36437d5aa1c6adcab6aabe27d84/data/models.parquet",
+    "format": "parquet",
+    "rows": 92000,
+    "sha256": "sha256:3dca59073cb9bc4a920648acbd93da24b072d0d76b0c120f740176c5d0b7dda4",
+    "columns": {
+      "model_id": "model_id",
+      "system_id": "ligand_id",
+      "method_id": "method_id",
+      "ligand_id": "ligand_id",
+      "seed": "seed_ordinal",
+      "sample_index": "sample_index"
+    }
+  },
+  "structure_source": {
+    "kind": "archive_columns",
+    "base_uri": "https://huggingface.co/datasets/dargason/structure184-five-method-cofolding/resolve/bb298599b1def36437d5aa1c6adcab6aabe27d84/",
+    "archive_column": "structure_archive",
+    "member_column": "structure_member",
+    "member_format": "mmcif",
+    "runtime_compatible": false,
+    "archives": [
+      {
+        "uri": "structures/boltz2.tar.zst",
+        "bytes": 925501222,
+        "sha256": "sha256:81dd0e150588496ec6f3a2010b86e27cb4df6dbb8bae2351053efce8e1af7a8e"
+      },
+      {
+        "uri": "structures/chai1.tar.zst",
+        "bytes": 1000953208,
+        "sha256": "sha256:cd8d68380f6561ce1052b62298cf69db4edc378b0a7c52f8b19e91fca3af8beb"
+      },
+      {
+        "uri": "structures/esmfold2.tar.zst",
+        "bytes": 984654730,
+        "sha256": "sha256:420c8d21b52890d3d8e6ecbf60a6491b0c11ff4be125f4f9b6e80505beb6b9e8"
+      },
+      {
+        "uri": "structures/openfold3.tar.zst",
+        "bytes": 949191452,
+        "sha256": "sha256:5491f9ee1d682dcbe982618806c19f627bba62d5312270a7337f8cf6d7573f9c"
+      },
+      {
+        "uri": "structures/protenix.tar.zst",
+        "bytes": 943480323,
+        "sha256": "sha256:60230cf3cd550f7ee4a11082e2602f13515ee972be52b597d1a6780c270844e2"
+      }
+    ]
+  },
+  "coordinate_frame": {
+    "source_units": "angstrom",
+    "alignment": "precomputed_columns",
+    "target_frame_id": "pxr-1nrl-reference-frame",
+    "rotation_column": "alignment_rotation_json",
+    "translation_column": "alignment_translation_json"
+  },
+  "entity_rules": {
+    "protein": "polymer",
+    "primary_ligand": "single_non_polymer",
+    "on_ambiguity": "fail"
+  },
+  "source": {
+    "repository": "https://huggingface.co/datasets/dargason/structure184-five-method-cofolding",
+    "revision": "bb298599b1def36437d5aa1c6adcab6aabe27d84",
+    "license": "CC-BY-4.0"
+  }
+}
+

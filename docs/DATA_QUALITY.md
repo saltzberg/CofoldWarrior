@@ -1,4 +1,7 @@
-# Reference data quality
+# PXR reference data quality
+
+These observations apply only to the pinned PXR test case described in
+[PXR_TEST_CASE.md](PXR_TEST_CASE.md).
 
 ## Truth-centroid distance outliers
 

@@ -276,28 +276,113 @@ input:disabled {
   white-space: nowrap;
 }
 
-.compact-filter {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 5px;
-  padding: 4px;
+.dynamic-filters {
+  min-height: 0;
+  max-height: 42vh;
+  overflow: auto;
   border-bottom: 1px solid var(--border-soft);
 }
 
-.compact-filter label {
+.add-filter {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 24px;
+  gap: 3px;
+  padding: 4px;
+}
+
+.add-filter select,
+.add-filter button,
+.column-filter input {
+  min-width: 0;
+  height: 22px;
+  font-size: 9px;
+}
+
+.column-filter {
+  padding: 4px;
+  border-top: 1px solid var(--border-soft);
+  background: #f8f9fa;
+}
+
+.column-filter-header {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.column-filter-header strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.column-filter-header button {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.range-filter {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.range-filter span:last-of-type {
+  text-align: right;
+}
+
+.range-filter input {
+  width: 100%;
+  height: 16px;
+  grid-column: 1 / -1;
+  accent-color: var(--blue);
+}
+
+.time-filter {
+  display: grid;
+  gap: 2px;
+}
+
+.time-filter input,
+.column-filter > input {
+  width: 100%;
+}
+
+.category-filter,
+.boolean-filter {
+  display: grid;
+  max-height: 112px;
+  overflow: auto;
+  gap: 1px;
+  padding-top: 2px;
+}
+
+.category-filter label,
+.boolean-filter label {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 14px minmax(0, 1fr);
   align-items: center;
   gap: 3px;
 }
 
-.compact-filter input,
-.compact-filter select {
-  min-width: 0;
-  width: 100%;
-  height: 21px;
-  padding: 0 3px;
-  font-size: 9px;
+.category-filter input,
+.boolean-filter input {
+  width: 12px;
+  height: 12px;
+  margin: 0;
+}
+
+.category-filter span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ligand-header {

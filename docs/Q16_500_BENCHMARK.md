@@ -1,5 +1,8 @@
 # 16-bit 500-pose overview benchmark
 
+> Historical prototype benchmark. The Q16 runtime and browser assets were
+> removed when structure loading moved to the generic v1 index.
+
 Captured 2026-07-29 on the target HP Spectre x360 13t-aw200.
 
 ## Representation
@@ -45,8 +48,4 @@ Repeatedly destroying and rebuilding progressively larger 100/250/500
 representations can still stall Mol* cleanup. The production UI therefore loads
 the 500-pose overview once instead of exposing that benchmark loop.
 
-Rebuild with:
-
-```powershell
-npm run build:overview500
-```
+The campaign-specific builder was removed with the obsolete runtime path.

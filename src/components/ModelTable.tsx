@@ -74,7 +74,7 @@ export function ModelTable({
           <thead>
             <tr>
               <th>Model</th>
-              <th>Ligand</th>
+              <th>System</th>
               <th>Method</th>
               <th>Seed</th>
               <th>Sample</th>
@@ -92,7 +92,7 @@ export function ModelTable({
                 <td className="mono" title={row.modelId}>
                   {row.modelId}
                 </td>
-                <td>{row.ligandId}</td>
+                <td>{row.systemId}</td>
                 <td>{row.method}</td>
                 <td>{row.seed ?? "—"}</td>
                 <td>{row.sample ?? "—"}</td>

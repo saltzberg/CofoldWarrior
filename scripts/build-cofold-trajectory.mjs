@@ -12,8 +12,9 @@ const sourceDir = path.join(
 const outputDir = path.join(
   root,
   "public",
+  "examples",
+  "pxr-mini",
   "structures",
-  "ensembles",
   "x00011-1-boltz2",
 );
 function atomKey(fields) {

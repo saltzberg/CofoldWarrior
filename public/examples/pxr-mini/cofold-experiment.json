@@ -1,0 +1,29 @@
+{
+  "$schema": "https://raw.githubusercontent.com/saltzberg/CofoldWarrior/main/schemas/experiment.schema.json",
+  "schema_version": "1.0.0",
+  "experiment_id": "pxr-x00011-boltz2-mini",
+  "revision": "sha256:d0f598284dd7cbe20fdb376e8372b8d9fb1cf99219c5b5b0765fae953273b979",
+  "title": "PXR x00011-1 / Boltz-2 example",
+  "description": "A 100-model prepared package used to test the generic dashboard contract.",
+  "models": {
+    "uri": "tables/models.parquet",
+    "rows": 100,
+    "bytes": 72405,
+    "sha256": "sha256:c0abd745dd15556f7af24d6bfaad23ac043e9ae68b9f50ae44ff5da4dd13f340"
+  },
+  "structures": {
+    "uri": "tables/structures.parquet",
+    "rows": 100,
+    "bytes": 8502,
+    "sha256": "sha256:de6a81a31d9346e011fd4ae7ce5e9cf19ed304c1f7dcc687f078d39427b03c4b"
+  },
+  "coordinate_units": "angstrom",
+  "provenance": {
+    "source_uri": "https://huggingface.co/datasets/dargason/structure184-five-method-cofolding",
+    "source_revision": "bb298599b1def36437d5aa1c6adcab6aabe27d84",
+    "license": "CC-BY-4.0",
+    "created": "2026-08-09T00:00:00Z",
+    "preparation_tool": "scripts/build-pxr-mini-package.mjs",
+    "preparation_version": "1.0.0"
+  }
+}

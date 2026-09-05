@@ -1,4 +1,4 @@
-import type { DatasetSchema, FilterState } from "../domain/types";
+import type { ColumnFilter, DatasetSchema, FilterState } from "../domain/types";
 
 export function quoteIdentifier(identifier: string): string {
   return `"${identifier.replaceAll('"', '""')}"`;
@@ -8,6 +8,14 @@ export function quoteString(value: string): string {
   return `'${value.replaceAll("'", "''")}'`;
 }
 
+function containsPattern(value: string): string {
+  const escaped = value
+    .replaceAll("\\", "\\\\")
+    .replaceAll("%", "\\%")
+    .replaceAll("_", "\\_");
+  return `${quoteString(`%${escaped}%`)} ESCAPE '\\'`;
+}
+
 export function assertDiscoveredField(schema: DatasetSchema, field: string): string {
   if (!schema.columns.some((column) => column.name === field)) {
     throw new Error(`Unknown dataset field: ${field}`);
@@ -15,10 +23,49 @@ export function assertDiscoveredField(schema: DatasetSchema, field: string): str
   return quoteIdentifier(field);
 }
 
+function buildColumnClause(schema: DatasetSchema, filter: ColumnFilter): string | null {
+  const field = assertDiscoveredField(schema, filter.field);
+  if (filter.kind === "range") {
+    const bounds: string[] = [];
+    if (filter.min !== null) bounds.push(`CAST(${field} AS DOUBLE) >= ${filter.min}`);
+    if (filter.max !== null) bounds.push(`CAST(${field} AS DOUBLE) <= ${filter.max}`);
+    return bounds.length > 0 ? bounds.join(" AND ") : null;
+  }
+  if (filter.kind === "search") {
+    return filter.query.trim()
+      ? `CAST(${field} AS VARCHAR) ILIKE ${containsPattern(filter.query.trim())}`
+      : null;
+  }
+  if (filter.kind === "time") {
+    const bounds: string[] = [];
+    if (filter.min) {
+      bounds.push(`CAST(${field} AS TIMESTAMP) >= CAST(${quoteString(filter.min)} AS TIMESTAMP)`);
+    }
+    if (filter.max) {
+      bounds.push(`CAST(${field} AS TIMESTAMP) <= CAST(${quoteString(filter.max)} AS TIMESTAMP)`);
+    }
+    return bounds.length > 0 ? bounds.join(" AND ") : null;
+  }
+
+  const selected =
+    filter.kind === "boolean"
+      ? filter.values.map((value) => (value ? "TRUE" : "FALSE"))
+      : filter.values.map(quoteString);
+  const valueClause =
+    selected.length === 0
+      ? null
+      : filter.kind === "boolean"
+        ? `${field} IN (${selected.join(", ")})`
+        : `CAST(${field} AS VARCHAR) IN (${selected.join(", ")})`;
+  if (filter.includeNull && valueClause) return `(${valueClause} OR ${field} IS NULL)`;
+  if (filter.includeNull) return `${field} IS NULL`;
+  return valueClause;
+}
+
 export function buildWhere(
   schema: DatasetSchema,
   filters: FilterState,
-  options: { includeLigandSearch?: boolean; ligandId?: string } = {},
+  options: { includeSystemSearch?: boolean; systemId?: string } = {},
 ): string {
   const clauses: string[] = [];
   const fields = schema.fields;
@@ -31,20 +78,20 @@ export function buildWhere(
     clauses.push("FALSE");
   }
 
-  if (filters.minConfidence !== null && fields.confidence) {
+  if (options.includeSystemSearch !== false && filters.systemSearch.trim()) {
     clauses.push(
-      `${quoteIdentifier(fields.confidence)} >= ${Number(filters.minConfidence).toString()}`,
+      `CAST(${quoteIdentifier(fields.systemId)} AS VARCHAR) ILIKE ${containsPattern(filters.systemSearch.trim())}`,
     );
   }
 
-  if (options.includeLigandSearch !== false && filters.ligandSearch.trim()) {
-    const term = quoteString(`%${filters.ligandSearch.trim()}%`);
-    clauses.push(`CAST(${quoteIdentifier(fields.ligandId)} AS VARCHAR) ILIKE ${term}`);
+  for (const filter of filters.columns) {
+    const clause = buildColumnClause(schema, filter);
+    if (clause) clauses.push(`(${clause})`);
   }
 
-  if (options.ligandId !== undefined) {
+  if (options.systemId !== undefined) {
     clauses.push(
-      `CAST(${quoteIdentifier(fields.ligandId)} AS VARCHAR) = ${quoteString(options.ligandId)}`,
+      `CAST(${quoteIdentifier(fields.systemId)} AS VARCHAR) = ${quoteString(options.systemId)}`,
     );
   }
 

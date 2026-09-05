@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/saltzberg/CofoldWarrior/main/schemas/experiment.schema.json",
+  "title": "Cofold Explorer experiment package",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "experiment_id",
+    "revision",
+    "title",
+    "models",
+    "structures",
+    "coordinate_units",
+    "provenance"
+  ],
+  "properties": {
+    "$schema": {"type": "string"},
+    "schema_version": {"const": "1.0.0"},
+    "experiment_id": {"$ref": "#/$defs/id"},
+    "revision": {"$ref": "#/$defs/sha256"},
+    "title": {"type": "string", "minLength": 1, "maxLength": 500},
+    "description": {"type": "string", "maxLength": 10000},
+    "models": {"$ref": "#/$defs/artifact"},
+    "structures": {"$ref": "#/$defs/artifact"},
+    "ligands": {"$ref": "#/$defs/artifact"},
+    "references": {"$ref": "#/$defs/artifact"},
+    "coordinate_units": {"const": "angstrom"},
+    "column_config": {
+      "type": "object",
+      "maxProperties": 10000,
+      "additionalProperties": {"$ref": "#/$defs/columnConfig"}
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["license"],
+      "properties": {
+        "source_uri": {"$ref": "#/$defs/uri"},
+        "source_revision": {"type": "string", "maxLength": 500},
+        "license": {"type": "string", "minLength": 1, "maxLength": 200},
+        "citation": {"type": "string", "maxLength": 5000},
+        "created": {"type": "string", "format": "date-time"},
+        "preparation_tool": {"type": "string", "maxLength": 200},
+        "preparation_version": {"type": "string", "maxLength": 100}
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 500},
+    "uri": {"type": "string", "minLength": 1, "maxLength": 4096},
+    "sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "artifact": {
+      "type": "object",
+      "required": ["uri", "rows", "bytes", "sha256"],
+      "properties": {
+        "uri": {"$ref": "#/$defs/uri"},
+        "rows": {"type": "integer", "minimum": 0},
+        "bytes": {"type": "integer", "minimum": 0},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      },
+      "additionalProperties": false
+    },
+    "columnConfig": {
+      "type": "object",
+      "properties": {
+        "label": {"type": "string", "maxLength": 500},
+        "description": {"type": "string", "maxLength": 5000},
+        "unit": {"type": "string", "maxLength": 100},
+        "filter": {
+          "enum": ["auto", "range", "category", "boolean", "time", "search", "none"]
+        },
+        "direction": {"enum": ["higher", "lower", "neutral"]},
+        "semantic_type": {"type": "string", "maxLength": 200}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
+

@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/saltzberg/CofoldWarrior/main/schemas/import-source.schema.json",
+  "title": "Cofold Explorer raw import source",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "dataset",
+    "models",
+    "structure_source",
+    "coordinate_frame",
+    "entity_rules",
+    "source"
+  ],
+  "properties": {
+    "$schema": {"type": "string"},
+    "schema_version": {"const": "1.0.0"},
+    "dataset": {
+      "type": "object",
+      "required": ["experiment_id", "title"],
+      "properties": {
+        "experiment_id": {"$ref": "#/$defs/id"},
+        "title": {"type": "string", "minLength": 1, "maxLength": 500},
+        "description": {"type": "string", "maxLength": 10000}
+      },
+      "additionalProperties": false
+    },
+    "models": {
+      "type": "object",
+      "required": ["uri", "format", "rows", "columns"],
+      "properties": {
+        "uri": {"$ref": "#/$defs/uri"},
+        "format": {"enum": ["parquet", "csv"]},
+        "rows": {"type": "integer", "minimum": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "columns": {
+          "type": "object",
+          "required": ["model_id", "system_id", "method_id"],
+          "properties": {
+            "model_id": {"$ref": "#/$defs/field"},
+            "system_id": {"$ref": "#/$defs/field"},
+            "method_id": {"$ref": "#/$defs/field"},
+            "target_id": {"$ref": "#/$defs/field"},
+            "ligand_id": {"$ref": "#/$defs/field"},
+            "seed": {"$ref": "#/$defs/field"},
+            "sample_index": {"$ref": "#/$defs/field"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "structure_source": {
+      "oneOf": [
+        {"$ref": "#/$defs/objectColumnSource"},
+        {"$ref": "#/$defs/archiveColumnSource"}
+      ]
+    },
+    "coordinate_frame": {
+      "type": "object",
+      "required": ["source_units", "alignment"],
+      "properties": {
+        "source_units": {"enum": ["angstrom", "nanometer"]},
+        "alignment": {
+          "enum": ["none", "already_aligned", "precomputed_columns"]
+        },
+        "target_frame_id": {"$ref": "#/$defs/id"},
+        "rotation_column": {"$ref": "#/$defs/field"},
+        "translation_column": {"$ref": "#/$defs/field"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"alignment": {"const": "precomputed_columns"}}},
+          "then": {"required": ["target_frame_id", "rotation_column", "translation_column"]}
+        }
+      ],
+      "additionalProperties": false
+    },
+    "entity_rules": {
+      "type": "object",
+      "required": ["protein", "primary_ligand", "on_ambiguity"],
+      "properties": {
+        "protein": {"const": "polymer"},
+        "primary_ligand": {
+          "enum": ["single_non_polymer", "selector_columns", "mapping_table"]
+        },
+        "on_ambiguity": {"enum": ["fail", "quarantine"]}
+      },
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "required": ["repository", "revision", "license"],
+      "properties": {
+        "repository": {"$ref": "#/$defs/uri"},
+        "revision": {"type": "string", "minLength": 1, "maxLength": 500},
+        "license": {"type": "string", "minLength": 1, "maxLength": 200}
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 500},
+    "field": {"type": "string", "minLength": 1, "maxLength": 256},
+    "uri": {"type": "string", "minLength": 1, "maxLength": 4096},
+    "sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "archive": {
+      "type": "object",
+      "required": ["uri", "bytes", "sha256"],
+      "properties": {
+        "uri": {"$ref": "#/$defs/uri"},
+        "bytes": {"type": "integer", "minimum": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      },
+      "additionalProperties": false
+    },
+    "objectColumnSource": {
+      "type": "object",
+      "required": ["kind", "base_uri", "uri_column", "format"],
+      "properties": {
+        "kind": {"const": "object_column"},
+        "base_uri": {"$ref": "#/$defs/uri"},
+        "uri_column": {"$ref": "#/$defs/field"},
+        "format": {"enum": ["mmcif", "bcif", "pdb"]},
+        "runtime_compatible": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    },
+    "archiveColumnSource": {
+      "type": "object",
+      "required": [
+        "kind",
+        "base_uri",
+        "archive_column",
+        "member_column",
+        "member_format",
+        "runtime_compatible",
+        "archives"
+      ],
+      "properties": {
+        "kind": {"const": "archive_columns"},
+        "base_uri": {"$ref": "#/$defs/uri"},
+        "archive_column": {"$ref": "#/$defs/field"},
+        "member_column": {"$ref": "#/$defs/field"},
+        "member_format": {"enum": ["mmcif", "bcif", "pdb"]},
+        "runtime_compatible": {"const": false},
+        "archives": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/archive"},
+          "minItems": 1,
+          "maxItems": 10000
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
+

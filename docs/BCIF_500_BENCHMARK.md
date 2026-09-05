@@ -1,5 +1,8 @@
 # 500-model BCIF benchmark
 
+> Historical prototype benchmark. Its campaign-specific fetch and conversion
+> scripts were removed from the generic dashboard repository.
+
 Captured 2026-07-29 on the target HP Spectre x360 13t-aw200 using the compact
 Mol* pane (`pixelScale: 0.75`, low-power WebGL, protein cartoon, ligand tubes).
 
@@ -43,14 +46,5 @@ not BCIF parsing failure.
 
 ## Decision
 
-Retain BCIF as an offline benchmark artifact, not a normal UI option. The
-production overview now uses the 16-bit one-backbone/500-ligand representation
-described in `Q16_500_BENCHMARK.md`. Shared-topology DCD remains only for
-selected-model drill-down.
-
-Rebuild with:
-
-```powershell
-npm run fetch:cohort500
-npm run build:bcif500
-```
+BCIF was retained only as historical benchmark evidence. The runtime now loads
+structures through the v1 structure index.

@@ -1,19 +1,14 @@
-# Bundled cofold rendering samples
+# Bundled PXR rendering samples
 
-`overviews/x00011-1/` contains the production overview for all 500 predictions
-for ligand `x00011-1`: 100 poses from each of five methods, aligned by the 293
-protein Cα atoms to one Boltz2 reference backbone. The browser receives:
+These files are a PXR rendering fixture, not a general experiment input format.
+See `docs/spec/` for the target contracts.
 
-- `coordinates.q16`: 46,096 bytes of global per-axis 16-bit coordinates
-- `manifest.json`: compact topology, pose identity, alignment, and decoding data
+The earlier Q16 aggregate overview was removed from the runtime. Its benchmark
+remains in `docs/Q16_500_BENCHMARK.md` as historical evidence.
 
-The rendered model has 1,172 protein backbone atoms and 6,500 ligand atoms.
-The maximum coordinate error introduced by quantization is 0.000721 Å. Rebuild
-the assets with `npm run build:overview500`.
-
-`ensembles/x00011-1-boltz2/` contains one shared topology and one small DCD file
-per aligned Boltz2 prediction for ligand `x00011-1` (20 seeds × 5 samples). It
-supports selected-model drill-down without redundant aggregate DCD files. The
+`public/examples/pxr-mini/structures/x00011-1-boltz2/` contains one shared topology and one small DCD file
+per aligned Boltz2 prediction for system `x00011-1` (20 seeds × 5 samples).
+`structures.parquet` supplies every model path; the UI constructs none. The
 source CIFs were extracted from:
 
 `structures/boltz2.tar.zst`

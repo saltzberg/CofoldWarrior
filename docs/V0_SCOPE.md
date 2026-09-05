@@ -1,4 +1,8 @@
-# v0 scope
+# Historical PXR v0 scope
+
+This document records the original PXR implementation spike. It is not the
+general product scope. See [the v1 specification](spec/README.md) and
+[roadmap](ROADMAP.md).
 
 ## Main path
 

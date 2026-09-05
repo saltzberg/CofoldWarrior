@@ -6,7 +6,7 @@ const COLORS = ["#3264c8", "#d45f36", "#27926f", "#9052b8", "#c39a22", "#c94768"
 const PADDING = { top: 10, right: 12, bottom: 30, left: 48 };
 
 export type ScatterRepresentation = "points" | "density";
-export type ScatterColor = "method" | "ligand" | "x" | "y" | "single";
+export type ScatterColor = "method" | "system" | "x" | "y" | "single";
 export type ScatterSize = "fixed" | "x" | "y";
 export type ScatterRange = "full" | "p99";
 
@@ -27,7 +27,7 @@ interface ScatterPlotProps {
   colorMode: ScatterColor;
   sizeMode: ScatterSize;
   rangeMode: ScatterRange;
-  onSelect: (modelId: string, ligandId: string) => void;
+  onSelect: (modelId: string, systemId: string) => void;
 }
 
 function quantile(values: number[], percentile: number): number {
@@ -67,10 +67,10 @@ function formatTick(value: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(2);
 }
 
-function ligandColor(ligandId: string): string {
+function systemColor(systemId: string): string {
   let hash = 0;
-  for (let index = 0; index < ligandId.length; index += 1) {
-    hash = (hash * 31 + ligandId.charCodeAt(index)) | 0;
+  for (let index = 0; index < systemId.length; index += 1) {
+    hash = (hash * 31 + systemId.charCodeAt(index)) | 0;
   }
   return `hsl(${Math.abs(hash) % 360} 58% 48%)`;
 }
@@ -219,8 +219,8 @@ export function ScatterPlot({
         context.fillStyle =
           colorMode === "method"
             ? (methodColors.get(point.method) ?? "#56606f")
-            : colorMode === "ligand"
-              ? ligandColor(point.ligandId)
+            : colorMode === "system"
+              ? systemColor(point.systemId)
               : colorMode === "x"
                 ? gradientColor(point.x, bounds.minX, bounds.maxX)
                 : colorMode === "y"
@@ -296,7 +296,7 @@ export function ScatterPlot({
         closestDistance = distance;
       }
     }
-    if (closest) onSelect(closest.modelId, closest.ligandId);
+    if (closest) onSelect(closest.modelId, closest.systemId);
   }
 
   return (

@@ -1,0 +1,31 @@
+{
+  "fixture_version": "1.0.0",
+  "source_revision": "bb298599b1def36437d5aa1c6adcab6aabe27d84",
+  "metadata": {
+    "model_rows": 92000,
+    "model_columns": 119,
+    "column_types": {
+      "float64": 49,
+      "bool": 25,
+      "int64": 13,
+      "string": 32
+    },
+    "systems": 184,
+    "models_per_system": 500,
+    "methods": ["boltz2", "chai1", "esmfold2", "openfold3", "protenix"]
+  },
+  "current_prototype": {
+    "bundled_system_id": "x00011-1",
+    "overview_models": 500,
+    "individual_models": 100,
+    "individual_method_id": "boltz2"
+  },
+  "known_source_warnings": {
+    "truth_centroid_system_ids": ["x00086-1", "x00463-1"]
+  },
+  "linkage_example": {
+    "model_id": "x00011-1__boltz2__seed-01__sample-01",
+    "structure_archive": "structures/boltz2.tar.zst",
+    "structure_member": "boltz2/x00011-1/x00011-1__boltz2__seed-01__sample-01.cif"
+  }
+}

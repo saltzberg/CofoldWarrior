@@ -20,7 +20,7 @@ export function CohortPanel({
   return (
     <div className="cohort-content">
       <div className="cohort-strip">
-        <strong>{cohort?.ligandId ?? "—"}</strong>
+        <strong>{cohort?.systemId ?? "—"}</strong>
         <span>{cohort ? `${cohort.resolvedCount} total` : "0 total"}</span>
         <span>{cohort ? `${cohort.eligibleCount} filtered` : "0 filtered"}</span>
         <select
@@ -51,7 +51,7 @@ export function CohortPanel({
               <span>{row.x?.toFixed(3) ?? "—"}</span>
             </button>
           ))}
-          {!cohort && <div className="compact-empty">Select a ligand</div>}
+          {!cohort && <div className="compact-empty">Select a system</div>}
         </div>
       )}
     </div>

@@ -1,37 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import "molstar/build/viewer/molstar.css";
 import type { Viewer as ViewerApi } from "molstar/lib/apps/viewer/app";
-import type { ModelRow } from "../domain/types";
+import type { ModelRow, ResolvedStructure } from "../domain/types";
 import { configureCofoldViewer } from "../lib/molstarCofoldPreset";
-import { loadQuantizedOverview } from "../lib/quantizedCofold";
 
 interface MolstarPanelProps {
-  ligandId: string | null;
   model: ModelRow | null;
+  structure: ResolvedStructure | null;
+  structureLoading: boolean;
+  structureError: string | null;
   maximized: boolean;
   onToggleMaximize: () => void;
-}
-
-const SAMPLE_LIGAND = "x00011-1";
-const SAMPLE_METHOD = "boltz2";
-const DEFAULT_COUNT = 500;
-const ENSEMBLE_ROOT = "/structures/ensembles/x00011-1-boltz2";
-const OVERVIEW_ROOT = "/structures/overviews/x00011-1";
-const TOPOLOGY_URL = `${ENSEMBLE_ROOT}/topology.cif`;
-
-function modelId(seed: number, sample: number): string {
-  return `${SAMPLE_LIGAND}__${SAMPLE_METHOD}__seed-${seed
-    .toString()
-    .padStart(2, "0")}__sample-${sample.toString().padStart(2, "0")}`;
-}
-
-const SAMPLE_MODELS = Array.from({ length: 100 }, (_, index) =>
-  modelId(Math.floor(index / 5) + 1, (index % 5) + 1),
-);
-
-function selectedCoordinateUrl(model: ModelRow | null): string | null {
-  if (!model || !SAMPLE_MODELS.includes(model.modelId)) return null;
-  return `${ENSEMBLE_ROOT}/models/${model.modelId}.dcd`;
 }
 
 function formatElapsed(milliseconds: number): string {
@@ -41,127 +20,24 @@ function formatElapsed(milliseconds: number): string {
 }
 
 export function MolstarPanel({
-  ligandId,
   model,
+  structure,
+  structureLoading,
+  structureError,
   maximized,
   onToggleMaximize,
 }: MolstarPanelProps) {
-  const requestedLigand = ligandId ?? SAMPLE_LIGAND;
-  const structuresAvailable = requestedLigand === SAMPLE_LIGAND;
   const hostRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<ViewerApi | null>(null);
   const hasStructureRef = useRef(false);
+  const loadRequest = useRef(0);
+  const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(true);
   const [status, setStatus] = useState("Starting");
-  const [loadedCount, setLoadedCount] = useState(0);
-  const [loadedLabel, setLoadedLabel] = useState(
-    `${SAMPLE_LIGAND} · 5 methods`,
-  );
-  const selectedUrl = selectedCoordinateUrl(model);
-  const showingSelected =
-    loadedCount === 1 && model !== null && loadedLabel === model.modelId;
-
-  async function runLoad(
-    viewer: ViewerApi,
-    nextCount: number,
-    label: string,
-    keepCamera: boolean,
-    load: () => Promise<unknown>,
-  ) {
-    setBusy(true);
-    setStatus("Loading");
-    const started = performance.now();
-    const camera =
-      keepCamera && hasStructureRef.current
-        ? viewer.plugin.canvas3d?.camera.getSnapshot()
-        : undefined;
-
-    try {
-      await viewer.plugin.clear();
-      await load();
-      if (camera) {
-        viewer.plugin.canvas3d?.requestCameraReset({
-          snapshot: camera,
-          durationMs: 0,
-        });
-      }
-      hasStructureRef.current = true;
-      setLoadedCount(nextCount);
-      setLoadedLabel(label);
-      setStatus(`${nextCount} · ${formatElapsed(performance.now() - started)}`);
-    } catch (error) {
-      setStatus(error instanceof Error ? error.message : "Load failed");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  function loadCoordinates(
-    viewer: ViewerApi,
-    coordinateUrl: string,
-    nextCount: number,
-    label: string,
-    keepCamera: boolean,
-  ) {
-    return runLoad(viewer, nextCount, label, keepCamera, () =>
-      viewer.loadTrajectory({
-        model: {
-          kind: "model-url",
-          url: TOPOLOGY_URL,
-          format: "mmcif",
-        },
-        modelLabel: `${SAMPLE_LIGAND} topology`,
-        coordinates: {
-          kind: "coordinates-url",
-          url: coordinateUrl,
-          format: "dcd",
-          isBinary: true,
-        },
-        coordinatesLabel: label,
-        preset: "all-models",
-      }),
-    );
-  }
-
-  function loadEnsemble(
-    viewer: ViewerApi,
-    nextCount: number,
-    keepCamera: boolean,
-  ) {
-    return runLoad(
-      viewer,
-      nextCount,
-      `${SAMPLE_LIGAND} · 5 methods`,
-      keepCamera,
-      async () => {
-        const overview = await loadQuantizedOverview(
-          OVERVIEW_ROOT,
-          nextCount,
-        );
-        await viewer.loadStructureFromData(overview.cif, "mmcif", {
-          dataLabel: `${SAMPLE_LIGAND} · ${overview.poseCount} poses`,
-        });
-      },
-    );
-  }
-
-  function loadSelected() {
-    const viewer = viewerRef.current;
-    if (!viewer || !model || !selectedUrl) return;
-    void loadCoordinates(viewer, selectedUrl, 1, model.modelId, true);
-  }
-
-  function loadOverview() {
-    const viewer = viewerRef.current;
-    if (!viewer) return;
-    void loadEnsemble(viewer, DEFAULT_COUNT, true);
-  }
 
   useEffect(() => {
-    if (!structuresAvailable || !hostRef.current) return;
+    if (!hostRef.current) return;
     let cancelled = false;
-    setBusy(true);
-
     void (async () => {
       try {
         const module = await import("molstar/lib/apps/viewer/app");
@@ -191,53 +67,100 @@ export function MolstarPanel({
         }
         configureCofoldViewer(viewer.plugin);
         viewerRef.current = viewer;
-        await loadEnsemble(viewer, DEFAULT_COUNT, false);
+        setReady(true);
+        setBusy(false);
+        setStatus("Select a model");
       } catch (error) {
         setStatus(error instanceof Error ? error.message : "Viewer failed");
         setBusy(false);
       }
     })();
-
     return () => {
       cancelled = true;
+      loadRequest.current += 1;
       viewerRef.current?.dispose();
       viewerRef.current = null;
     };
-  }, [structuresAvailable]);
+  }, []);
 
   useEffect(() => {
-    if (!structuresAvailable || !hostRef.current) return;
+    if (!ready || !structure || !viewerRef.current) return;
+    const request = ++loadRequest.current;
+    const viewer = viewerRef.current;
+    setBusy(true);
+    setStatus("Loading");
+    void (async () => {
+      const started = performance.now();
+      const camera = hasStructureRef.current
+        ? viewer.plugin.canvas3d?.camera.getSnapshot()
+        : undefined;
+      try {
+        await viewer.plugin.clear();
+        if (structure.storageKind === "byte_range") throw new Error(structure.message);
+        if (structure.storageKind === "object") {
+          await viewer.loadStructureFromUrl(
+            structure.structureUrl,
+            structure.structureFormat === "bcif" ? "mmcif" : structure.structureFormat,
+            structure.structureFormat === "bcif",
+            { label: structure.modelId },
+          );
+        } else {
+          if (structure.frameIndex !== 0) {
+            throw new Error("Multi-frame trajectory selection is not yet supported.");
+          }
+          await viewer.loadTrajectory({
+            model: {
+              kind: "model-url",
+              url: structure.topologyUrl,
+              format: structure.topologyFormat === "bcif" ? "mmcif" : structure.topologyFormat,
+              isBinary: structure.topologyFormat === "bcif",
+            },
+            modelLabel: `${structure.modelId} topology`,
+            coordinates: {
+              kind: "coordinates-url",
+              url: structure.coordinatesUrl,
+              format: structure.coordinatesFormat,
+              isBinary: true,
+            },
+            coordinatesLabel: structure.modelId,
+            preset: "default",
+          });
+        }
+        if (request !== loadRequest.current) return;
+        hasStructureRef.current = true;
+        if (camera) {
+          viewer.plugin.canvas3d?.requestCameraReset({ snapshot: camera, durationMs: 0 });
+        }
+        setStatus(formatElapsed(performance.now() - started));
+      } catch (error) {
+        if (request === loadRequest.current) {
+          setStatus(error instanceof Error ? error.message : "Load failed");
+        }
+      } finally {
+        if (request === loadRequest.current) setBusy(false);
+      }
+    })();
+  }, [ready, structure]);
+
+  useEffect(() => {
+    if (!hostRef.current) return;
     const observer = new ResizeObserver(() => viewerRef.current?.handleResize());
     observer.observe(hostRef.current);
     return () => observer.disconnect();
-  }, [structuresAvailable]);
+  }, []);
 
+  const waiting = busy || structureLoading;
+  const visibleStatus = structureError ?? status;
   return (
-    <section
-      className={
-        maximized ? "dw-view viewer-view maximized" : "dw-view viewer-view"
-      }
-    >
+    <section className={maximized ? "dw-view viewer-view maximized" : "dw-view viewer-view"}>
       <div className="dw-view-header">
         <strong>3D</strong>
-        <span className="dw-current" title={structuresAvailable ? loadedLabel : requestedLigand}>
-          {structuresAvailable ? loadedLabel : requestedLigand}
+        <span className="dw-current" title={model?.modelId ?? "No model selected"}>
+          {model?.modelId ?? "No selection"}
         </span>
-        <span
-          className={structuresAvailable && busy ? "view-status busy" : "view-status"}
-          title={structuresAvailable ? status : "Structures are not indexed for this ligand"}
-        >
-          {structuresAvailable ? status : "Unavailable"}
+        <span className={waiting ? "view-status busy" : "view-status"} title={visibleStatus}>
+          {visibleStatus}
         </span>
-        {structuresAvailable && selectedUrl && (
-          <button
-            disabled={busy}
-            onClick={showingSelected ? loadOverview : loadSelected}
-            type="button"
-          >
-            {showingSelected ? "Overview" : "Selected"}
-          </button>
-        )}
         <div className="view-spacer" />
         <button
           aria-label={maximized ? "Restore 3D view" : "Maximize 3D view"}
@@ -249,23 +172,16 @@ export function MolstarPanel({
         </button>
       </div>
       <div className="viewer-stage">
-        {structuresAvailable ? (
-          <div className="viewer-host" ref={hostRef} />
-        ) : (
+        <div className="viewer-host" ref={hostRef} />
+        {waiting && <div className="viewer-busy" />}
+        {!model && !waiting && (
           <div className="viewer-unavailable">
-            <strong>No indexed structures for {requestedLigand}</strong>
-            <span>The bundled 3D sample is {SAMPLE_LIGAND}.</span>
+            <strong>Select a table row or plot point</strong>
+            <span>The structure is resolved by model_id.</span>
           </div>
         )}
-        {structuresAvailable && busy && <div className="viewer-busy" />}
-        {structuresAvailable && !busy && <div className="ensemble-count">{loadedCount}</div>}
-        {structuresAvailable && model && !selectedUrl && (
-          <div
-            className="archive-chip"
-            title={`${model.structureArchive ?? ""} :: ${model.structureMember ?? ""}`}
-          >
-            {model.modelId} · archive
-          </div>
+        {model && !structure && !waiting && structureError && (
+          <div className="archive-chip">{structureError}</div>
         )}
       </div>
     </section>

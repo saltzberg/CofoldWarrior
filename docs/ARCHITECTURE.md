@@ -1,4 +1,8 @@
-# v0 architecture
+# Current PXR prototype architecture
+
+This document describes the current implementation, not the intended general
+architecture. See [the v1 specification](spec/README.md) and
+[roadmap](ROADMAP.md).
 
 The app is a static Vite/React application. DuckDB-Wasm executes Parquet scans in
 its own Web Worker. Only the columns needed by each view cross into React.
